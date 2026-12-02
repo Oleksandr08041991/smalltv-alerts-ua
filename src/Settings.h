@@ -62,26 +62,10 @@ struct TickerSettings {
   void fromJson(JsonObjectConst o);   // applies only the keys present
 };
 
-// ---- Ukraine air-alerts mode ------------------------------------------------
-struct AlertsSettings {
-  bool enabled;
-  bool notify;          // show popup on start and end of alert
-  uint16_t uid;         // alerts.in.ua region UID (14 = Kyiv Oblast)
-  String label;         // ASCII display label; GFX built-in font is not Cyrillic
-  String token;         // API bearer token, persisted only, not returned to web UI
-  uint16_t pollSec;     // 30..600, 60 by default
-  void setDefaults();
-  void toJson(JsonObject o, bool includeSecrets) const;
-  void fromJson(JsonObjectConst o);
-};
-
-// ---- Animated Ukrainian aviation mascot ------------------------------------
+// Companion preferences
 struct MascotSettings {
   bool enabled;
   uint16_t intervalMin;    // popups over the clock every 5..240 minutes
-  uint16_t speechSec;      // mascot quote screen and carousel quote: 10..300 sec
-  uint16_t roamSec;        // standalone mascot wandering time: 5..180 sec
-  uint8_t focus;           // 0 mixed, 1 business, 2 life
   void setDefaults();
   void toJson(JsonObject o) const;
   void fromJson(JsonObjectConst o);
@@ -246,7 +230,7 @@ struct Settings {
 
   // --- Carousel (mode == MODE_CAROUSEL): dwell + which features rotate ---
   uint16_t carouselSec;
-  bool carouselTicker, carouselUsage, carouselRadar, carouselHa, carouselTheme, carouselAlerts, carouselClock, carouselMascot;
+  bool carouselTicker, carouselUsage, carouselRadar, carouselHa, carouselTheme, carouselClock, carouselMascot;
 
   // --- Shared HTTP / display ---
   uint16_t httpTimeout; // ms
@@ -259,7 +243,6 @@ struct Settings {
 #if WITH_TICKER
   TickerSettings  ticker;
 #endif
-  AlertsSettings  alerts;
   MascotSettings  mascot;
   UsageSettings   usage;
   RadarSettings   radar;

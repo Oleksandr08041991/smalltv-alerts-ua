@@ -34,9 +34,6 @@
 #if WITH_TICKER
 #include "TickerMode.h"
 #endif
-#if WITH_ALERTS
-#include "AlertsMode.h"
-#endif
 #if WITH_USAGE
 #include "UsageMode.h"
 #endif
@@ -56,9 +53,6 @@ static DisplayMode* kModes[] = {
   &g_clockFaceMode,
 #if WITH_MASCOT
   &g_mascotMode,
-#endif
-#if WITH_ALERTS
-  &g_alertsMode,
 #endif
 #if WITH_TICKER
   &g_tickerMode,
@@ -91,7 +85,6 @@ static bool carouselHas(const Settings& s, const DisplayMode* m) {
     case MODE_MASCOT: return s.carouselMascot;
     case MODE_STOCKS: return s.carouselTicker;
     case MODE_USAGE:  return s.carouselUsage;
-    case MODE_ALERTS: return s.carouselAlerts;
     case MODE_RADAR:  return s.carouselRadar;
 #if WITH_HA
     case MODE_HA:     return s.carouselHa;
@@ -155,9 +148,6 @@ static uint8_t appEffectiveBrightness() {
   // A button wake press briefly lifts the screen to the manual level so a touch
   // reveals it even when night mode has dimmed or blanked the backlight.
   in.wake = (g_btnWakeUntil && millis() < g_btnWakeUntil)
-#if WITH_ALERTS
-       || g_alertsMode.overlayActive()
-#endif
        ;
   in.sliderPct = g_settings.brightness;
   in.nightActive = clockNightActive();
@@ -472,9 +462,6 @@ void loop() {
 #endif
 
   // --- STA mode: background air-alert monitoring is independent of the selected screen ---
-#if WITH_ALERTS
-  g_alertsMode.poll(g_settings);
-#endif
 
 #if WITH_MASCOT
   g_mascotMode.tick(g_settings,g_settings.mode==MODE_MASCOT);
@@ -508,19 +495,6 @@ void loop() {
   const bool restore = false;
 #endif
 
-#if WITH_ALERTS
-  static bool alertWasOnScreen = false;
-  if (g_alertsMode.overlayActive()) {
-    alertWasOnScreen = true;
-    g_alertsMode.renderOverlay(g_settings);
-    delay(5);
-    return;
-  }
-  const bool alertFinished = alertWasOnScreen;
-  alertWasOnScreen = false;
-#else
-  const bool alertFinished = false;
-#endif
 #if WITH_MASCOT
   static bool mascotWasOnScreen=false;
   if(g_mascotMode.overlayActive()){
@@ -536,7 +510,7 @@ void loop() {
 #endif
   DisplayMode* m = activeMode(g_settings);
   if (m) {
-    if (restore || alertFinished || mascotFinished) m->wake(g_settings);
+    if (restore || mascotFinished) m->wake(g_settings);
     m->service(g_settings);
   }
 

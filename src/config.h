@@ -144,7 +144,7 @@
 #define MODE_HA        5
 #define MODE_ALERTS    7             // air alerts Ukraine
 #define MODE_CLOCK     8             // built-in clock faces
-#define MODE_MASCOT    9             // animated aviation friend and quotes
+#define MODE_MASCOT    9             // animated companion eyes
 #define DEFAULT_MODE MODE_CLOCK
 #define DEFAULT_CAROUSEL_SEC 30      // per-mode dwell in carousel
 
@@ -260,7 +260,7 @@
 #define WITH_MASCOT 1
 #endif
 #ifndef WITH_ALERTS
-#define WITH_ALERTS 1
+#define WITH_ALERTS 0
 #endif
 #ifndef WITH_TICKER
 #define WITH_TICKER 1

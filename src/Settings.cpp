@@ -129,65 +129,22 @@ void TickerSettings::fromJson(JsonObjectConst o) {
 #endif // WITH_TICKER
 
 // ===========================================================================
-// Aviation mascot preferences (100 original and public-domain adapted quotes)
+// Companion preferences
 // ===========================================================================
 void MascotSettings::setDefaults(){
-  enabled=true;intervalMin=30;speechSec=60;roamSec=30;focus=0;
+  enabled=true;intervalMin=30;
 }
 void MascotSettings::toJson(JsonObject o) const {
   o["enabled"]=enabled;
   o["intervalMin"]=intervalMin;
-  o["speechSec"]=speechSec;
-  o["roamSec"]=roamSec;
-  o["focus"]=focus;
 }
 void MascotSettings::fromJson(JsonObjectConst o) {
   if(o["enabled"].is<bool>()) enabled=o["enabled"];
   if(o["intervalMin"].is<int>()) intervalMin=constrain((int)o["intervalMin"],5,240);
-  if(o["speechSec"].is<int>())speechSec=constrain((int)o["speechSec"],10,300);
-  if(o["roamSec"].is<int>())roamSec=constrain((int)o["roamSec"],5,180);
-  if(o["focus"].is<int>())focus=constrain((int)o["focus"],0,2);
 }
 
 // ===========================================================================
-// Air Alerts slice
-// ===========================================================================
-void AlertsSettings::setDefaults() {
-  enabled = true;
-  notify = true;
-  uid = 14;              // Kyiv Oblast
-  label = "КИЇВСЬКА ОБЛАСТЬ";
-  token = "";
-  pollSec = 60;
-}
-void AlertsSettings::toJson(JsonObject o, bool includeSecrets) const {
-  o["enabled"] = enabled;
-  o["notify"] = notify;
-  o["uid"] = uid;
-  o["label"] = label;
-  o["pollSec"] = pollSec;
-  o["tokenSet"] = token.length() > 0;
-  if (includeSecrets) o["token"] = token;
-}
-void AlertsSettings::fromJson(JsonObjectConst o) {
-  if (o["enabled"].is<bool>()) enabled = o["enabled"];
-  if (o["notify"].is<bool>()) notify = o["notify"];
-  if (o["uid"].is<int>()) uid = constrain((int)o["uid"], 1, 999);
-  if (o["pollSec"].is<int>()) pollSec = constrain((int)o["pollSec"], 30, 600);
-  if (o["label"].is<const char*>()) {
-    String v = o["label"].as<String>();
-    v.trim();
-    if (v.length() <= 72) label = v;
-  }
-  if (o["clearToken"].is<bool>() && o["clearToken"].as<bool>()) token = "";
-  if (o["token"].is<const char*>()) {
-    String v = o["token"].as<String>(); v.trim();
-    if (v.length() && v.length() <= 256) token = v;  // empty keeps stored secret
-  }
-}
-
-// ===========================================================================
-// Usage slice
+// // Usage slice
 // ===========================================================================
 void UsageSettings::setDefaults() {
   usageUrl = "";
@@ -569,7 +526,6 @@ void Settings::setDefaults() {
   themeId = "";
   carouselSec = DEFAULT_CAROUSEL_SEC;
   carouselTicker = (bool)WITH_TICKER;
-  carouselAlerts = true;
   carouselClock = false;
   carouselMascot = false;
   carouselUsage = carouselRadar = carouselHa = true;
@@ -584,7 +540,6 @@ void Settings::setDefaults() {
 #if WITH_TICKER
   ticker.setDefaults();
 #endif
-  alerts.setDefaults();
   mascot.setDefaults();
   usage.setDefaults();
   radar.setDefaults();
@@ -669,7 +624,6 @@ void settingsToJson(const Settings& s, JsonObject root, bool includeSecrets) {
                             : (s.mode == MODE_USAGE)    ? "usage"
                             : (s.mode == MODE_HA)       ? "ha"
                             : (s.mode == MODE_CAROUSEL) ? "carousel"
-                            : (s.mode == MODE_ALERTS)   ? "alerts"
                             : (s.mode == MODE_CLOCK)    ? "clock"
                             : (s.mode == MODE_MASCOT)   ? "mascot" : "stocks";
   root["carouselSec"]       = s.carouselSec;
@@ -678,7 +632,6 @@ void settingsToJson(const Settings& s, JsonObject root, bool includeSecrets) {
   root["carouselRadar"]     = s.carouselRadar;
   root["carouselHa"]        = s.carouselHa;
   root["carouselTheme"]     = s.carouselTheme;
-  root["carouselAlerts"]    = s.carouselAlerts;
   root["carouselClock"]     = s.carouselClock;
   root["carouselMascot"]    = s.carouselMascot;
   root["httpTimeout"]       = s.httpTimeout;
@@ -691,7 +644,6 @@ void settingsToJson(const Settings& s, JsonObject root, bool includeSecrets) {
 #if WITH_TICKER
   s.ticker.toJson(root["ticker"].to<JsonObject>());
 #endif
-  s.alerts.toJson(root["alerts"].to<JsonObject>(), includeSecrets);
   s.mascot.toJson(root["mascot"].to<JsonObject>());
 #if WITH_USAGE
   s.usage.toJson(root["usage"].to<JsonObject>());
@@ -762,7 +714,7 @@ void settingsApplyJson(Settings& s, JsonObjectConst root) {
            : m.equalsIgnoreCase("carousel") ? MODE_CAROUSEL
            : m.equalsIgnoreCase("mascot")   ? MODE_MASCOT
            : m.equalsIgnoreCase("clock")    ? MODE_CLOCK
-           : m.equalsIgnoreCase("alerts")   ? MODE_ALERTS
+           : m.equalsIgnoreCase("alerts")   ? MODE_CLOCK
            : m.equalsIgnoreCase("stocks")   ? (WITH_TICKER ? MODE_STOCKS : MODE_CLOCK)
            : s.mode;   // empty or unknown: a save that names no mode keeps the stored one
   }
@@ -787,7 +739,6 @@ void settingsApplyJson(Settings& s, JsonObjectConst root) {
   if (root["carouselRadar"].is<bool>())   s.carouselRadar = root["carouselRadar"];
   if (root["carouselHa"].is<bool>())      s.carouselHa = root["carouselHa"];
   if (root["carouselTheme"].is<bool>())   s.carouselTheme = root["carouselTheme"];
-  if (root["carouselAlerts"].is<bool>())  s.carouselAlerts = root["carouselAlerts"];
   if (root["carouselClock"].is<bool>())   s.carouselClock = root["carouselClock"];
   if (root["carouselMascot"].is<bool>())  s.carouselMascot = root["carouselMascot"];
 
@@ -804,7 +755,6 @@ void settingsApplyJson(Settings& s, JsonObjectConst root) {
   JsonObjectConst t = root["ticker"].is<JsonObjectConst>() ? root["ticker"].as<JsonObjectConst>() : root;
   s.ticker.fromJson(t);
 #endif
-  if (root["alerts"].is<JsonObjectConst>()) s.alerts.fromJson(root["alerts"].as<JsonObjectConst>());
   if (root["mascot"].is<JsonObjectConst>()) s.mascot.fromJson(root["mascot"].as<JsonObjectConst>());
   JsonObjectConst u = root["usage"].is<JsonObjectConst>() ? root["usage"].as<JsonObjectConst>() : root;
 #if WITH_USAGE
