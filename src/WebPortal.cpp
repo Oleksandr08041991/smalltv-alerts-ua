@@ -20,6 +20,9 @@
 #include "NotifyMode.h"
 #endif
 #include "Clock.h"
+#if WITH_MASCOT
+#include "features/mascot/MascotMode.h"
+#endif
 #include "WgClient.h"
 #if WITH_THEME
 #include "features/theme/ThemeWeb.h"
@@ -115,6 +118,28 @@ static void sendJson(JsonDocument& doc, int code = 200) {
   server.send(code, "application/json", out);
 }
 
+#if WITH_MASCOT
+static void handleCompanion(){
+ if(!requireAuth())return;
+ const auto& p=g_mascotMode.pet();JsonDocument d;
+ d["food"]=p.food;d["energy"]=p.energy;d["attention"]=p.attention;d["happiness"]=p.happiness;
+ d["xp"]=p.xp;d["level"]=p.level();d["ageMinutes"]=p.ageMinutes;d["resting"]=p.resting;
+ server.sendHeader("Cache-Control","no-store");sendJson(d);
+}
+static void handleCompanionAction(){
+ if(!requireAuth())return;
+ JsonDocument d;if(server.arg("plain").length()>128||deserializeJson(d,server.arg("plain"))){server.send(400,"text/plain","Invalid action");return;}
+ String a=d["action"]|"";
+ companion::Action action;
+ if(a=="feed")action=companion::Action::Feed;
+ else if(a=="play")action=companion::Action::Play;
+ else if(a=="pet")action=companion::Action::Pet;
+ else if(a=="rest")action=companion::Action::Rest;
+ else {server.send(400,"text/plain","Unknown action");return;}
+ if(!g_mascotMode.interact(action)){server.send(409,"text/plain","Action unavailable");return;}
+ handleCompanion();
+}
+#endif
 static void handleRoot() {
   if (!requireAuth()) return;
   server.sendHeader("Cache-Control", "no-cache");
@@ -406,6 +431,9 @@ static void handleCrashClear() {
 static void handleFactory() {
   if (!requireAuth()) return;
   factoryReset(*S);
+#if WITH_MASCOT
+  LittleFS.remove("/companion.json");LittleFS.remove("/companion.tmp");
+#endif
   saveSettings(*S);
   server.send(200, "application/json", "{\"ok\":true}");
   scheduleReboot(400);
@@ -692,6 +720,10 @@ void webPortalBegin(Settings& settings) {
   themeWebBegin(server, settings, requireAuth, guardAllowed);
 #endif
   server.on("/", HTTP_GET, handleRoot);
+#if WITH_MASCOT
+  server.on("/api/companion",HTTP_GET,handleCompanion);
+  server.on("/api/companion/action",HTTP_POST,handleCompanionAction);
+#endif
   server.on("/api/config", HTTP_GET, handleGetConfig);
   server.on("/api/config", HTTP_POST, handlePostConfig);
   server.on("/api/status", HTTP_GET, handleStatus);

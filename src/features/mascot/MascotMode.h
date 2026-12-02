@@ -1,6 +1,7 @@
 #pragma once
 #include "Mode.h"
 #include "../companion/Eyes.h"
+#include "../companion/Pet.h"
 class MascotMode : public DisplayMode {
 public:
  const char* id() const override {return "mascot";}
@@ -12,7 +13,15 @@ public:
  void tick(const Settings&,bool dedicated);
  bool overlayActive() const;
  void renderOverlay(const Settings&);
+ const companion::Pet& pet()const{return pet_;}
+ bool interact(companion::Action a);
 private:
+ companion::Pet pet_;
+ bool petLoaded_=false,dirty_=false;
+ uint32_t lastMinute_=0,lastSave_=0,lastAction_=0;
+ bool isNight()const;
+ void loadPet();
+ void savePet();
  companion::Eyes eyes_;
  companion::Pose previous_[2];
  bool painted_=false,active_=false;
