@@ -118,6 +118,7 @@ small.hint{display:block;color:var(--mut);margin-top:4px;font-size:12px}
    <select id="mode" onchange="modeChanged()">
     <option value="clock">Годинник</option>
     <option value="mascot">Анімовані очі</option>
+    <option value="auto">Автоматично: годинник та очі</option>
     <option value="stocks">Ticker</option>
     <option value="usage">Clawdmeter</option>
     <option value="radar">Радар</option>
@@ -247,7 +248,12 @@ small.hint{display:block;color:var(--mut);margin-top:4px;font-size:12px}
  <section id="mascot" class="tab">
  <div class="card"><h2>Анімовані очі</h2>
  <div class="chk"><input type="checkbox" id="mascotEnabled"><label>Увімкнути персонажа</label></div>
- <label>Поява очей поверх годинника (хв)</label><input type="number" id="mascotIntervalMin" min="5" max="240">
+ <label>Тривалість годинника (хв)</label><input type="number" id="mascotIntervalMin" min="1" max="240">
+<label>Тривалість очей (с)</label><input type="number" id="mascotEyesSec" min="5" max="600">
+<p id="petState">Стан персонажа</p>
+<div class="row"><button class="btn sec" onclick="petAction('feed')">Погодувати</button><button class="btn sec" onclick="petAction('play')">Пограти</button></div>
+<div class="row"><button class="btn sec" onclick="petAction('pet')">Погладити</button><button class="btn sec" onclick="petAction('rest')">Відпочинок</button></div>
+<button class="btn sec" onclick="petRefresh()">Оновити стан</button>
  </div></section>
  <!-- TICKER (feature) -->
  <section id="ticker" class="tab">
@@ -474,6 +480,9 @@ function sunNowText(c,s){
 function numIn(v,def,lo,hi){var n=parseInt(v); return isNaN(n)?def:Math.min(hi,Math.max(lo,n))}
 // sun end
 function toast(m){var t=$('toast');t.textContent=m;t.classList.add('show');setTimeout(function(){t.classList.remove('show')},2200)}
+function petShow(p){var e=document.getElementById('petState');if(e)e.textContent='Рівень '+p.level+' · '+p.xp+' XP | Ситість '+p.food+'% | Енергія '+p.energy+'% | Настрій '+p.happiness+'% | Увага '+p.attention+'%';}
+function petRefresh(){j('/api/companion').then(petShow).catch(function(e){document.getElementById('petState').textContent=e.message;});}
+function petAction(a){fetch('/api/companion/action',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:a})}).then(function(r){if(!r.ok)throw new Error('Дія зараз недоступна');return r.json();}).then(petShow).catch(function(e){document.getElementById('petState').textContent=e.message;});}
 function j(url,opt){return fetch(url,opt).then(function(r){return r.json().then(function(d){if(!r.ok)throw new Error(d.error||'Request failed');return d})})}
 
 // tabs
@@ -591,7 +600,7 @@ function loadConfig(){return j('/api/config').then(function(c){C=c;
  sc('carouselTicker',c.carouselTicker!==false); sc('carouselUsage',c.carouselUsage!==false); sc('carouselRadar',c.carouselRadar!==false);
  sc('carouselHa',c.carouselHa!==false); sc('carouselTheme',c.carouselTheme===true); sc('carouselClock',c.carouselClock===true); sc('carouselMascot',c.carouselMascot===true);
  // Companion preferences.
- sc('mascotEnabled',mc.enabled!==false);sv('mascotIntervalMin',mc.intervalMin||30);
+ sc('mascotEnabled',mc.enabled!==false);sv('mascotIntervalMin',mc.intervalMin||5);sv('mascotEyesSec',mc.eyesSec||30);
  // HA / MQTT slice
  var h=c.ha||{};
  sv('haBrokerHost',h.brokerHost); sv('haBrokerPort',h.brokerPort||1883);
@@ -754,7 +763,7 @@ function collect(){
   o.ticker=t;
  }
  // Companion settings
- if($('mascot'))o.mascot={enabled:gc('mascotEnabled'),intervalMin:parseInt(gv('mascotIntervalMin'))||30};
+ if($('mascot'))o.mascot={enabled:gc('mascotEnabled'),intervalMin:parseInt(gv('mascotIntervalMin'))||5,eyesSec:parseInt(gv('mascotEyesSec'))||30};
  // usage slice
  if($('usage')) o.usage={usageUrl:gv('usageUrl'), pollSec:parseInt(gv('usagePollSec'))||0, hide5h:gc('usageHide5h')};
  // HA / MQTT slice (blank password keeps the stored one, so only send what was typed)

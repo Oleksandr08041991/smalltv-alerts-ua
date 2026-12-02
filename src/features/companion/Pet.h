@@ -28,13 +28,15 @@ struct Pet {
    case Action::Pet:if(attention>=98&&happiness>=98)return false;attention=add(attention,15);happiness=add(happiness,8);break;
    case Action::Rest:if(resting)return false;resting=true;break;
   }
-  if(xp<1000000)xp+=5;return true;
+  if(xp<1000000)xp+=5;
+  return true;
  }
- Mood mood(bool night,uint8_t variation)const{
+ Mood mood(bool night,uint8_t variation,uint8_t spontaneous=0)const{
   if(night||resting||energy<20)return Mood::Sleepy;
   if(food<20)return Mood::Angry;
   if(attention<25||happiness<30)return Mood::Sad;
-  if(happiness>75&&attention>65)return variation%3==0?Mood::Love:Mood::Happy;
+  if(variation%5!=0){Mood m=static_cast<Mood>(spontaneous%8);if(m==Mood::Love&&level()<2)return Mood::Happy;if(m==Mood::Surprised&&level()<3)return Mood::Curious;return m;}
+  if(happiness>75&&attention>65)return Mood::Happy;
   return variation%4==0?Mood::Curious:Mood::Calm;
  }
 };

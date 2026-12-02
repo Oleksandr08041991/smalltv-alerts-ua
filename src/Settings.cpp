@@ -132,15 +132,17 @@ void TickerSettings::fromJson(JsonObjectConst o) {
 // Companion preferences
 // ===========================================================================
 void MascotSettings::setDefaults(){
-  enabled=true;intervalMin=30;
+  enabled=true;intervalMin=5;eyesSec=30;
 }
 void MascotSettings::toJson(JsonObject o) const {
   o["enabled"]=enabled;
   o["intervalMin"]=intervalMin;
+  o["eyesSec"]=eyesSec;
 }
 void MascotSettings::fromJson(JsonObjectConst o) {
   if(o["enabled"].is<bool>()) enabled=o["enabled"];
-  if(o["intervalMin"].is<int>()) intervalMin=constrain((int)o["intervalMin"],5,240);
+  if(o["intervalMin"].is<int>()) intervalMin=constrain((int)o["intervalMin"],1,240);
+  if(o["eyesSec"].is<int>()) eyesSec=constrain((int)o["eyesSec"],5,600);
 }
 
 // ===========================================================================
@@ -624,6 +626,7 @@ void settingsToJson(const Settings& s, JsonObject root, bool includeSecrets) {
                             : (s.mode == MODE_USAGE)    ? "usage"
                             : (s.mode == MODE_HA)       ? "ha"
                             : (s.mode == MODE_CAROUSEL) ? "carousel"
+                            : (s.mode == MODE_COMPANION_AUTO) ? "auto"
                             : (s.mode == MODE_CLOCK)    ? "clock"
                             : (s.mode == MODE_MASCOT)   ? "mascot" : "stocks";
   root["carouselSec"]       = s.carouselSec;
@@ -714,6 +717,7 @@ void settingsApplyJson(Settings& s, JsonObjectConst root) {
            : m.equalsIgnoreCase("carousel") ? MODE_CAROUSEL
            : m.equalsIgnoreCase("mascot")   ? MODE_MASCOT
            : m.equalsIgnoreCase("clock")    ? MODE_CLOCK
+           : m.equalsIgnoreCase("auto") ? MODE_COMPANION_AUTO
            : m.equalsIgnoreCase("alerts")   ? MODE_CLOCK
            : m.equalsIgnoreCase("stocks")   ? (WITH_TICKER ? MODE_STOCKS : MODE_CLOCK)
            : s.mode;   // empty or unknown: a save that names no mode keeps the stored one

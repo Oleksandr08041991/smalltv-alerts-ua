@@ -65,6 +65,7 @@ struct TickerSettings {
 // Companion preferences
 struct MascotSettings {
   bool enabled;
+  uint16_t eyesSec;
   uint16_t intervalMin;    // popups over the clock every 5..240 minutes
   void setDefaults();
   void toJson(JsonObject o) const;

@@ -46,18 +46,19 @@ void render(Arduino_GFX* gfx,const Pose* fresh,const Pose* old,bool valid){
  }
 }
 }
-void MascotMode::begin(const Settings&){
+void MascotMode::begin(const Settings& s){
  if(!petLoaded_){loadPet();petLoaded_=true;lastMinute_=millis();lastSave_=lastMinute_;}
  painted_=false;active_=false;eyes_=companion::Eyes();
- uint32_t now=millis();nextFrame_=nextGesture_=now;nextBlink_=now+2000;nextPopup_=now+120000;
+ uint32_t now=millis();nextFrame_=nextGesture_=now;nextBlink_=now+2000;nextPopup_=now+uint32_t(s.mascot.intervalMin)*60000UL;nextMood_=now;
 }
 bool MascotMode::overlayActive() const{return active_&&!due(millis(),until_);}
 void MascotMode::tick(const Settings& s,bool dedicated){
  uint32_t now=millis();
  if(petLoaded_){uint32_t elapsed=(now-lastMinute_)/60000UL;if(elapsed){lastMinute_+=elapsed*60000UL;pet_.advance(elapsed,isNight());dirty_=true;}if(dirty_&&uint32_t(now-lastSave_)>=900000UL)savePet();}
- if(!s.mascot.enabled||dedicated||s.mode==MODE_CAROUSEL){active_=false;return;}
+ if(due(now,nextMood_)){spontaneous_=uint8_t(random(8));nextMood_=now+uint32_t(random(120000,600001));nextGesture_=now;}
+ if(!s.mascot.enabled||dedicated||s.mode!=MODE_COMPANION_AUTO){active_=false;return;}
  if(active_&&due(now,until_)){active_=false;painted_=false;}
- if(!active_&&due(now,nextPopup_)){active_=true;painted_=false;until_=now+15000;nextPopup_=now+max(1UL,(unsigned long)s.mascot.intervalMin)*60000UL;}
+ if(!active_&&due(now,nextPopup_)){active_=true;painted_=false;until_=now+uint32_t(s.mascot.eyesSec)*1000UL;nextPopup_=until_+uint32_t(s.mascot.intervalMin)*60000UL;}
 }
 void MascotMode::renderOverlay(const Settings& s){service(s);}
 void MascotMode::service(const Settings& s){
@@ -68,7 +69,7 @@ void MascotMode::service(const Settings& s){
  nextFrame_=now+33;
  if(due(now,nextGesture_)){
   gesture_=random(sizeof(gestures)/sizeof(gestures[0]));
-  eyes_.setMood(pet_.mood(isNight(),gesture_));eyes_.look(gestures[gesture_].x,gestures[gesture_].y);
+  eyes_.setMood(pet_.mood(isNight(),gesture_,spontaneous_));eyes_.look(gestures[gesture_].x,gestures[gesture_].y);
   nextGesture_=now+random(1800,6500);
  }
  if(due(now,nextBlink_)){eyes_.blink(now);nextBlink_=now+random(1800,5200);}
@@ -94,7 +95,7 @@ void MascotMode::savePet(){
  if(saveJsonAtomically(LittleFS,d,"/companion.json","/companion.tmp"))dirty_=false;
 }
 bool MascotMode::interact(companion::Action a){
- if(!petLoaded_||uint32_t(millis()-lastAction_)<2000)return false;
+ if(!petLoaded_||(lastAction_&&uint32_t(millis()-lastAction_)<2000))return false;
  if(!pet_.act(a))return false;
- lastAction_=millis();dirty_=true;nextGesture_=millis();return true;
+ lastAction_=millis();dirty_=true;spontaneous_=uint8_t(companion::Mood::Happy);nextGesture_=millis();return true;
 }

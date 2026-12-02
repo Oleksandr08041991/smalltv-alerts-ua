@@ -26,6 +26,7 @@ private:
  companion::Pose previous_[2];
  bool painted_=false,active_=false;
  uint32_t nextFrame_=0,nextBlink_=0,nextGesture_=0,nextPopup_=0,until_=0;
- uint8_t gesture_=0;
+ uint8_t gesture_=0,spontaneous_=0;
+ uint32_t nextMood_=0;
 };
 extern MascotMode g_mascotMode;

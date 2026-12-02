@@ -110,6 +110,7 @@ static void carouselNext(const Settings& s) {
 }
 
 static DisplayMode* activeMode(const Settings& s) {
+  if(s.mode==MODE_COMPANION_AUTO){for(size_t i=0;i<kModeCount;i++)if(kModes[i]->modeConst()==MODE_CLOCK)return kModes[i];}
   if (s.mode == MODE_CAROUSEL && kModeCount > 0) {
     if (g_carSwitch == 0) g_carSwitch = millis();
     if (!carouselHas(s, kModes[g_carIdx])) carouselNext(s);   // settings changed

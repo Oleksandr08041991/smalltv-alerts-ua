@@ -142,7 +142,7 @@
 #define MODE_NOTIFY    4             // transient overlay: armed over HTTP, never persisted
 #define MODE_THEME     6             // declarative installed clock faces
 #define MODE_HA        5
-#define MODE_ALERTS    7             // air alerts Ukraine
+#define MODE_COMPANION_AUTO 7        // clock with periodic companion
 #define MODE_CLOCK     8             // built-in clock faces
 #define MODE_MASCOT    9             // animated companion eyes
 #define DEFAULT_MODE MODE_CLOCK
