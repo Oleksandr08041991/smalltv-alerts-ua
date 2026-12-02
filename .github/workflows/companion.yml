@@ -1,0 +1,38 @@
+name: Companion ESP8266 validation
+on:
+  push:
+    branches: [feature/smalltv-companion]
+    paths: ['src/**', 'platformio.ini', 'extra_script.py', 'tests/companion/**', '.github/workflows/companion.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: companion-esp8266
+  cancel-in-progress: true
+jobs:
+  firmware:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Native companion tests
+        run: |
+          g++ -std=c++11 -Wall -Wextra -Werror tests/companion/test.cpp -o /tmp/companion-test
+          /tmp/companion-test
+      - name: Check browser JavaScript syntax
+        run: |
+          python -c "import re,pathlib; s=pathlib.Path('src/webui.html').read_text(); pathlib.Path('/tmp/webui.js').write_text('\n'.join(re.findall(r'<script[^>]*>(.*?)</script>',s,re.S)))"
+          node --check /tmp/webui.js
+      - name: Install PlatformIO
+        run: pip install platformio==6.1.19
+      - name: Build ESP8266 firmware
+        run: pio run -e smalltv
+      - uses: actions/upload-artifact@v4
+        with:
+          name: smalltv-companion-esp8266
+          path: .pio/build/smalltv/firmware.bin
+          if-no-files-found: error

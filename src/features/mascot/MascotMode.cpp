@@ -29,7 +29,9 @@ bool inside(const Pose& p,int cx,int x,int y){
  int qx=max(0,ax-hw+r),qy=max(0,ay-hh+r);
  return qx*qx+qy*qy<=r*r;
 }
+bool same(const Pose& a,const Pose& b){return a.x==b.x&&a.y==b.y&&a.w==b.w&&a.h==b.h&&a.tilt==b.tilt;}
 void render(Arduino_GFX* gfx,const Pose* fresh,const Pose* old,bool valid){
+ if(valid&&same(fresh[0],old[0])&&same(fresh[1],old[1]))return;
  static uint16_t tile[16*16];
  const uint16_t color=gfxTint(0x667F);
  for(int y=16;y<224;y+=16){
@@ -64,7 +66,7 @@ void MascotMode::renderOverlay(const Settings& s){service(s);}
 void MascotMode::service(const Settings& s){
  Arduino_GFX* gfx=gfxDev();if(!gfx)return;
  uint32_t now=millis();
- if(!s.mascot.enabled){if(!painted_){gfx->fillScreen(C_BLACK);painted_=true;}return;}
+ if(!s.mascot.enabled&&s.mode!=MODE_MASCOT){if(!painted_){gfx->fillScreen(C_BLACK);painted_=true;}return;}
  if(!due(now,nextFrame_)&&painted_)return;
  nextFrame_=now+33;
  if(due(now,nextGesture_)){

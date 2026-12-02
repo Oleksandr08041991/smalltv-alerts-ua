@@ -52,12 +52,11 @@ void clockReapply(const Settings& s) {
   // with a wrong clock (and that build is an ESP32, where the heap cost is moot).
   const bool themeOnScreen = WITH_THEME &&
       (s.mode == MODE_THEME || (s.mode == MODE_CAROUSEL && s.carouselTheme));
-  const bool alertsOnScreen = (s.mode == MODE_ALERTS) ||
-      (s.mode == MODE_CAROUSEL && s.carouselAlerts);
-  const bool clockOnScreen = (s.mode == MODE_CLOCK) ||
+  const bool companionOnScreen = WITH_MASCOT;
+  const bool clockOnScreen = (s.mode == MODE_CLOCK || s.mode == MODE_COMPANION_AUTO) ||
       (s.mode == MODE_CAROUSEL && s.carouselClock);
   if (!s.clock.nightEnabled && !s.clock.sunEnabled && !wgNeedsClock(s) &&
-      !themeOnScreen && !alertsOnScreen && !clockOnScreen) return;
+      !themeOnScreen && !companionOnScreen && !clockOnScreen) return;
   if (!s_ntpStarted || s.clock.tzPosix != s_armedTz) clockBegin(s);
 }
 
