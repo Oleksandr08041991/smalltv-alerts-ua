@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SmallTV</title>
+<title>SmallTV Companion</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMjJjNTVlIiBzdHJva2Utd2lkdGg9IjMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHJlY3QgeD0iNyIgeT0iMTMiIHdpZHRoPSI1MCIgaGVpZ2h0PSIzOCIgcng9IjYiLz48cG9seWxpbmUgcG9pbnRzPSIxNSwzOCAyMywzMCAzMCwzNCAzNywyMiA0NCwyOCA1MCwyMCIvPjxwYXRoIGQ9Ik0yNCA1MXY2TTQwIDUxdjZNMjAgNTdoOE0zNiA1N2g4Ii8+PC9nPjwvc3ZnPg==">
 <style>
 :root{--bg:#0e1116;--card:#171c24;--mut:#8b96a5;--fg:#e6edf3;--acc:#3fb950;--acc2:#2f81f7;--red:#f85149;--bd:#262d38}
@@ -49,14 +49,25 @@ td{padding:6px 4px}
 .bar>div{height:100%;width:0;background:var(--acc2);transition:.2s}
 small.hint{display:block;color:var(--mut);margin-top:4px;font-size:12px}
 .chip{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600;letter-spacing:.03em;background:var(--acc2);color:#fff;vertical-align:middle}
+
+:root{--bg:#f0f4f8;--card:#fff;--fg:#192c40;--mut:#52677d;--bd:#d8e2eb;--acc:#147d91;--acc2:#247ea8}
+header{background:var(--card)}nav{justify-content:center;flex-wrap:wrap}main{max-width:850px}
+.card{box-shadow:0 3px 12px #20354d08}input[type=text],input[type=password],input[type=number],input[type=url],select,.req,.toast{background:var(--card)}
+button.btn{color:white}button.btn.sec{background:#e9f0f6;color:var(--fg)}.bar{background:#e6edf3}
+.petHero{display:grid;grid-template-columns:160px 1fr;gap:20px;align-items:center}.petFace{background:#101923;border-radius:20px;width:100%;max-width:160px;aspect-ratio:1;display:flex;align-items:center;justify-content:center;gap:12px}.petEye{width:35%;height:45%;border-radius:14px;background:#62dcf5;transition:height .25s,transform .25s}
+.petFace[data-mood="sleep"] .petEye{height:7%}.petFace[data-mood="sad"] .petEye{height:28%;transform:rotate(12deg)}.petFace[data-mood="sad"] .petEye+ .petEye{transform:rotate(-12deg)}.petFace[data-mood="happy"] .petEye{height:28%;border-radius:80% 80% 15% 15%}
+.petStats{display:grid;grid-template-columns:1fr 1fr;gap:16px}.petStats .bar{margin-top:4px}.petActions{display:grid;grid-template-columns:1fr 1fr;gap:10px}.petActions button{min-height:44px}
+.petMode{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.petMode button[aria-pressed="true"]{background:var(--acc);color:white}
+@media(max-width:480px){main{padding:10px}.petHero{grid-template-columns:100px 1fr;gap:12px}nav{justify-content:flex-start}.petMode{grid-template-columns:1fr}.petStats{gap:12px}}
+@media(prefers-color-scheme:dark){:root{--bg:#0e151e;--card:#172332;--fg:#e6edf3;--mut:#9aafc5;--bd:#304253;--acc:#147d91;--acc2:#62b8de}button.btn.sec{background:#26394b}.bar{background:#0b121b}}
 </style></head>
 <body>
-<header><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke="var(--acc)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="13" width="50" height="38" rx="6"/><polyline points="15,38 23,30 30,34 37,22 44,28 50,20"/><path d="M24 51v6M40 51v6M20 57h8M36 57h8"/></g></svg><span id="dot" class="dot"></span><h1>SmallTV</h1><span id="chip" class="chip" style="display:none"></span><span id="hi" class="muted"></span></header>
+<header><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke="var(--acc)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="13" width="50" height="38" rx="6"/><polyline points="15,38 23,30 30,34 37,22 44,28 50,20"/><path d="M24 51v6M40 51v6M20 57h8M36 57h8"/></g></svg><span id="dot" class="dot"></span><h1>SmallTV Companion</h1><span id="chip" class="chip" style="display:none"></span><span id="hi" class="muted"></span></header>
 <nav>
- <button data-t="status" class="active">Стан</button>
+ <button data-t="mascot" class="active">Персонаж</button>
+ <button data-t="status">Пристрій</button>
  <button data-t="wifi">Wi-Fi</button>
  <button data-t="display">Екран</button>
- <button data-t="mascot">Анімовані очі</button>
  <button data-t="ticker">Біржа</button>
  <button data-t="usage">Clawdmeter</button>
  <button data-t="radar">Радар</button>
@@ -65,17 +76,17 @@ small.hint{display:block;color:var(--mut);margin-top:4px;font-size:12px}
 </nav>
 <main>
  <!-- STATUS -->
- <section id="status" class="tab active">
+ <section id="status" class="tab">
   <div class="card"><h2>Пристрій</h2><div id="statusBox" class="muted">Завантаження...</div></div>
  </section>
 
  <!-- WIFI -->
  <section id="wifi" class="tab">
   <div class="card"><h2>Збережені мережі</h2>
-   <button class="btn sec" onclick="scan()">Scan networks</button>
+   <button class="btn sec" onclick="scan()">Знайти мережі</button>
    <div id="scanList"></div>
    <table id="wifiTable"></table>
-   <button class="btn sec" style="margin-top:10px" onclick="addWifi()">+ Add network</button>
+   <button class="btn sec" style="margin-top:10px" onclick="addWifi()">+ Додати мережу</button>
    <div style="margin-top:14px"><button class="btn" onclick="saveWifi()">Зберегти й підключитися</button></div>
    <small class="hint">2.4&nbsp;GHz only. Up to 4 networks; at boot the device joins the strongest one it can see. Tap a scan result to fill a row. Leave a password blank to keep the stored one.</small>
   </div>
@@ -245,16 +256,18 @@ small.hint{display:block;color:var(--mut);margin-top:4px;font-size:12px}
   </div>
  </section>
 
- <section id="mascot" class="tab">
- <div class="card"><h2>Анімовані очі</h2>
- <div class="chk"><input type="checkbox" id="mascotEnabled"><label>Увімкнути персонажа</label></div>
- <label>Тривалість годинника (хв)</label><input type="number" id="mascotIntervalMin" min="1" max="240">
-<label>Тривалість очей (с)</label><input type="number" id="mascotEyesSec" min="5" max="600">
-<p id="petState">Стан персонажа</p>
-<div class="row"><button class="btn sec" onclick="petAction('feed')">Погодувати</button><button class="btn sec" onclick="petAction('play')">Пограти</button></div>
-<div class="row"><button class="btn sec" onclick="petAction('pet')">Погладити</button><button class="btn sec" onclick="petAction('rest')">Відпочинок</button></div>
-<button class="btn sec" onclick="petRefresh()">Оновити стан</button>
- </div></section>
+ <section id="mascot" class="tab active">
+ <div class="card"><div class="petHero"><div id="petFace" class="petFace" aria-hidden="true"><span class="petEye"></span><span class="petEye"></span></div><div><h2>Мій персонаж</h2><strong id="petLevel">Рівень —</strong><p id="petState" class="muted" role="status">Підключення...</p><div class="bar"><div id="petXP"></div></div></div></div></div>
+ <div class="card"><h2>Потреби</h2><div class="petStats">
+ <div><div class="kv"><span>Ситість</span><b id="pet-food-value">—</b></div><div class="bar"><div id="pet-food-bar"></div></div></div><div><div class="kv"><span>Енергія</span><b id="pet-energy-value">—</b></div><div class="bar"><div id="pet-energy-bar"></div></div></div><div><div class="kv"><span>Настрій</span><b id="pet-happiness-value">—</b></div><div class="bar"><div id="pet-happiness-bar"></div></div></div><div><div class="kv"><span>Увага</span><b id="pet-attention-value">—</b></div><div class="bar"><div id="pet-attention-bar"></div></div></div>
+ </div></div>
+ <div class="card"><h2>Взаємодія</h2><div class="petActions"><button class="btn sec" data-action="feed" onclick="petAction('feed')" disabled>Погодувати</button><button class="btn sec" data-action="play" onclick="petAction('play')" disabled>Пограти</button><button class="btn sec" data-action="pet" onclick="petAction('pet')" disabled>Погладити</button><button class="btn sec" data-action="rest" onclick="petAction('rest')" disabled>Відпочинок</button></div><p id="petMessage" class="muted" role="status"></p></div>
+ <div class="card"><h2>Режим дисплея</h2><div class="petMode"><button class="btn sec" data-mode="clock" aria-pressed="false" onclick="petMode('clock')">Годинник</button><button class="btn sec" data-mode="mascot" aria-pressed="false" onclick="petMode('mascot')">Очі</button><button class="btn sec" data-mode="auto" aria-pressed="false" onclick="petMode('auto')">Автоматично</button></div>
+ <div class="chk"><input type="checkbox" id="mascotEnabled"><label for="mascotEnabled">Увімкнути персонажа</label></div>
+ <label for="mascotIntervalMin">Тривалість годинника (хв)</label><input type="number" id="mascotIntervalMin" min="1" max="240">
+ <label for="mascotEyesSec">Тривалість очей (с)</label><input type="number" id="mascotEyesSec" min="5" max="600">
+ <p><button class="btn" onclick="petSave()">Зберегти налаштування</button></p></div>
+ </section>
  <!-- TICKER (feature) -->
  <section id="ticker" class="tab">
   <div class="card"><h2>Live data</h2><div id="tickBox" class="muted">-</div>
@@ -480,16 +493,24 @@ function sunNowText(c,s){
 function numIn(v,def,lo,hi){var n=parseInt(v); return isNaN(n)?def:Math.min(hi,Math.max(lo,n))}
 // sun end
 function toast(m){var t=$('toast');t.textContent=m;t.classList.add('show');setTimeout(function(){t.classList.remove('show')},2200)}
-function petShow(p){var e=document.getElementById('petState');if(e)e.textContent='Рівень '+p.level+' · '+p.xp+' XP | Ситість '+p.food+'% | Енергія '+p.energy+'% | Настрій '+p.happiness+'% | Увага '+p.attention+'%';}
-function petRefresh(){j('/api/companion').then(petShow).catch(function(e){document.getElementById('petState').textContent=e.message;});}
-function petAction(a){fetch('/api/companion/action',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:a})}).then(function(r){if(!r.ok)throw new Error('Дія зараз недоступна');return r.json();}).then(petShow).catch(function(e){document.getElementById('petState').textContent=e.message;});}
+var petBusy=false,petTimer=0,petLatest=null;
+function petModeMark(m){document.querySelectorAll('[data-mode]').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.mode===m))})}
+function petMode(m){sv('mode',m);modeChanged();petModeMark(m)}
+function petSave(){var m=gv('mode');j('/api/config',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mode:m,mascot:{enabled:gc('mascotEnabled'),intervalMin:numIn(gv('mascotIntervalMin'),5,1,240),eyesSec:numIn(gv('mascotEyesSec'),30,5,600)}})}).then(function(r){if(!r.ok)throw new Error(r.error||'Не збережено');C.mode=m;toast('Збережено')}).catch(function(e){toast(e.message)})}
+function petButtons(){var p=petLatest;document.querySelectorAll('[data-action]').forEach(function(b){var a=b.dataset.action;b.disabled=petBusy||!p||(a==='feed'&&p.food>=95)||(a==='play'&&(p.energy<15||p.food<10))||(a==='pet'&&p.attention>=98&&p.happiness>=98)||(a==='rest'&&p.resting)})}
+function petShow(p){if(!$('petState'))return;petLatest=p;$('petLevel').textContent='Рівень '+p.level+' · '+p.xp+' XP';$('petState').textContent='Вік: '+Math.floor(p.ageMinutes/1440)+' дн. '+Math.floor(p.ageMinutes%1440/60)+' год.'+(p.resting?' · Відпочиває':'');$('petXP').style.width=(p.xp%100)+'%';['food','energy','attention','happiness'].forEach(function(k){var v=Math.max(0,Math.min(100,Number(p[k])||0));$('pet-'+k+'-value').textContent=v+'%';$('pet-'+k+'-bar').style.width=v+'%'});$('petFace').dataset.mood=p.resting||p.energy<20?'sleep':p.attention<25||p.happiness<30?'sad':p.happiness>75?'happy':'calm';petButtons()}
+function petSchedule(){clearTimeout(petTimer);if(!document.hidden&&$('mascot')&&$('mascot').classList.contains('active'))petTimer=setTimeout(petRefresh,10000)}
+function petRequest(url,opt){if(petBusy)return;petBusy=true;petButtons();var ac=new AbortController(),kill=setTimeout(function(){ac.abort()},8000);opt=opt||{};opt.signal=ac.signal;fetch(url,opt).then(function(r){if(!r.ok)throw new Error(r.status===409?'Дія зараз недоступна':'Немає відповіді пристрою');return r.json()}).then(function(p){petShow(p);$('petMessage').textContent=''}).catch(function(e){$('petMessage').textContent=e.message}).finally(function(){clearTimeout(kill);petBusy=false;petButtons();petSchedule()})}
+function petRefresh(){petRequest('/api/companion')}
+function petAction(a){petRequest('/api/companion/action',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:a})})}
+document.addEventListener('visibilitychange',function(){clearTimeout(petTimer);if(!document.hidden&&$('mascot')&&$('mascot').classList.contains('active'))petRefresh()});
 function j(url,opt){return fetch(url,opt).then(function(r){return r.json().then(function(d){if(!r.ok)throw new Error(d.error||'Request failed');return d})})}
 
 // tabs
 document.querySelectorAll('nav button').forEach(function(b){b.onclick=function(){
  document.querySelectorAll('nav button').forEach(function(x){x.classList.remove('active')});
  document.querySelectorAll('.tab').forEach(function(x){x.classList.remove('active')});
- b.classList.add('active');$(b.dataset.t).classList.add('active');
+ b.classList.add('active');$(b.dataset.t).classList.add('active');clearTimeout(petTimer);if(b.dataset.t==='mascot')petRefresh();
 }});
 
 // field groups by their location in the nested config
@@ -551,7 +572,7 @@ function setGain(id,lab,v){var n=(v!=null?v:100);sv(id,n);var e=$(lab);if(e)e.te
 // Gains only: colour order and invert describe how the panel is wired, so a
 // unit that needs them keeps needing them after the sliders are put back.
 function resetColors(){setGain('rGain','rgVal',100);setGain('gGain','ggVal',100);setGain('bGain','bgVal',100);
- toast('Gains reset — press Save settings to apply')}
+ toast('Gains reset — press Зберегти налаштування to apply')}
 function loadConfig(){return j('/api/config').then(function(c){C=c;
  var f=c.features||{}; ['ticker','usage','radar','ha','mascot'].forEach(function(k){if(f[k]===false)hideFeat(k)});
  // WireGuard is only built for the chips with room for it; drop the card otherwise
@@ -600,7 +621,7 @@ function loadConfig(){return j('/api/config').then(function(c){C=c;
  sc('carouselTicker',c.carouselTicker!==false); sc('carouselUsage',c.carouselUsage!==false); sc('carouselRadar',c.carouselRadar!==false);
  sc('carouselHa',c.carouselHa!==false); sc('carouselTheme',c.carouselTheme===true); sc('carouselClock',c.carouselClock===true); sc('carouselMascot',c.carouselMascot===true);
  // Companion preferences.
- sc('mascotEnabled',mc.enabled!==false);sv('mascotIntervalMin',mc.intervalMin||5);sv('mascotEyesSec',mc.eyesSec||30);
+ sc('mascotEnabled',mc.enabled!==false);sv('mascotIntervalMin',mc.intervalMin||5);sv('mascotEyesSec',mc.eyesSec||30);petModeMark(c.mode);
  // HA / MQTT slice
  var h=c.ha||{};
  sv('haBrokerHost',h.brokerHost); sv('haBrokerPort',h.brokerPort||1883);
@@ -1119,16 +1140,16 @@ function installTheme(){var f=$('themeFile').files[0];if(!f){toast('Choose a .st
  var data=new FormData();data.append('theme',f);$('themeUploadBtn').disabled=true;$('themeStatus').textContent='Installing…';
  fetch('/api/themes/install',{method:'POST',body:data}).then(function(r){return r.json().then(function(d){if(!r.ok)throw new Error(d.error||'Install failed');return d})}).then(function(d){toast('Theme installed');return loadThemes().then(function(){$('themeSelect').value=d.id;themeChoiceChanged()})}).catch(function(e){$('themeStatus').textContent=e.message;toast(e.message)}).finally(function(){$('themeUploadBtn').disabled=false})}
 
-function upload(){var f=$('fw').files[0];if(!f){toast('Pick a .bin first');return}
+function upload(){var f=$('fw').files[0];if(!f){toast('Виберіть файл .bin');return}
  var fd=new FormData();fd.append('firmware',f,f.name);
  var x=new XMLHttpRequest();x.open('POST','/update');
  $('upBtn').disabled=true;
  x.upload.onprogress=function(e){if(e.lengthComputable){var p=Math.round(e.loaded/e.total*100);$('upBar').style.width=p+'%';$('upMsg').textContent='Uploading '+p+'%'}};
  x.onload=function(){$('upBtn').disabled=false;if(x.status==200){$('upMsg').textContent='Done. Rebooting...';$('upBar').style.width='100%';setTimeout(function(){location.reload()},9000)}else{$('upMsg').textContent='Failed: '+x.responseText}};
- x.onerror=function(){$('upBtn').disabled=false;$('upMsg').textContent='Upload error'};
+ x.onerror=function(){$('upBtn').disabled=false;$('upMsg').textContent='Помилка завантаження'};
  x.send(fd);
 }
 
-loadConfig().then(loadStatus,loadStatus);   // the status polls on, whatever the config did
+loadConfig().then(function(){if($('mascot'))petRefresh();loadStatus()},loadStatus);   // the status polls on, whatever the config did
 </script>
 </body></html>
